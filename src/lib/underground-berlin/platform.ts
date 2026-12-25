@@ -2,7 +2,7 @@
 import { COUNTS } from './network'
 import { hash } from './draw'
 import { LIVE, WALLS, type Memory } from './walls'
-import { clock, gazeOn, pixelRatio, reducedMotion, type Gaze } from './stage'
+import { clock, gazeOn, needsMeasuring, pixelRatio, reducedMotion, type Gaze } from './stage'
 
 /** With reduced motion the wall is a still, taken at a moment when every scene shows something. */
 const STILL = 5.2
@@ -47,13 +47,12 @@ export function createPlatform(root: HTMLElement, locale: string) {
     }
   }
 
-  function resize() {
+  function measure(id: string) {
     const w = canvas.clientWidth
     const h = canvas.clientHeight
-    if (!w || !h || !station) return
     const ratio = pixelRatio()
     const standard = w < 700 ? 6 : Math.max(8, Math.round(w / 120))
-    const tile = Math.max(4, Math.round(standard * (WALLS[station].grain ?? 1)))
+    const tile = Math.max(4, Math.round(standard * (WALLS[id].grain ?? 1)))
     size = { w, h, ratio, tile, cols: Math.ceil(w / tile), rows: Math.ceil(h / tile) }
     canvas.width = Math.round(w * ratio)
     canvas.height = Math.round(h * ratio)
@@ -67,7 +66,9 @@ export function createPlatform(root: HTMLElement, locale: string) {
   }
 
   function draw(dt: number) {
-    if (!station || !size.w) return
+    if (!station) return
+    if (needsMeasuring(canvas, size)) measure(station)
+    if (!size.w) return
     if (!clock.paused) since += dt
     const wall = WALLS[station]
     const t = clock.paused && reducedMotion.matches ? STILL : since
@@ -94,7 +95,6 @@ export function createPlatform(root: HTMLElement, locale: string) {
   }
 
   return {
-    resize,
     draw,
     show(id: string | null, el: HTMLElement | null) {
       station = id
@@ -104,10 +104,8 @@ export function createPlatform(root: HTMLElement, locale: string) {
       for (const mark of marks) mark.style.opacity = '0'
       const caption = el?.querySelector('[data-caption]')?.textContent ?? ''
       canvas.setAttribute('aria-label', `${canvas.dataset.alt} ${caption}`.trim())
-      if (id) {
-        resize()
-        draw(0)
-      }
+      size.w = 0 // every station has its own tiles, so measure again
+      if (id) draw(0)
     },
     /** Resuming a still picture should not jump back to an empty scene. */
     resume: () => {

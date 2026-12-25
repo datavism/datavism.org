@@ -2,7 +2,7 @@
 import { COUNTS, LINES, STATIONS, lineColour, stationIndex, type Point } from './network'
 import { TAU, blink, clamp, drawEye, mod, type Ctx } from './draw'
 import { linePoints, neighbours, ringDots, stopAt, toKm } from './geometry'
-import { clock, gazeOn, idleSeconds, pixelRatio, reducedMotion, type Gaze } from './stage'
+import { clock, gazeOn, idleSeconds, needsMeasuring, pixelRatio, reducedMotion, type Gaze } from './stage'
 
 const PAPER = '#F5F8F7'
 const BER = stationIndex('ber')
@@ -30,10 +30,9 @@ export function createMap(root: HTMLElement) {
   let crowded = false // stations sit so close in the city view that some labels change sides
   let built = reducedMotion.matches ? 9 : 0 // seconds since the lines started to grow
 
-  function resize() {
-    const w = root.clientWidth
-    const h = root.clientHeight
-    if (!w || !h) return
+  function measure() {
+    const w = canvas.clientWidth
+    const h = canvas.clientHeight
     const ratio = pixelRatio()
     const narrow = w < 620
     canvas.width = w * ratio
@@ -220,6 +219,7 @@ export function createMap(root: HTMLElement) {
   }
 
   function draw(dt: number) {
+    if (needsMeasuring(canvas, size)) measure()
     if (!size.w) return
     built += dt * (clock.paused ? 9 : 1)
     city = reducedMotion.matches ? cityWanted : clamp(city + Math.sign(cityWanted - city) * (dt / 0.95), 0, 1)
@@ -238,7 +238,6 @@ export function createMap(root: HTMLElement) {
   }
 
   return {
-    resize,
     draw,
     setView,
     /** Centre of a station in page coordinates and the size of its pupil, once drawn. */

@@ -40,3 +40,15 @@ export function gazeOn(el: Element, gaze: Gaze): { x: number; y: number; active:
 }
 
 export const pixelRatio = () => Math.min(2, devicePixelRatio || 1)
+
+/**
+ * Has `canvas` outgrown what was last measured? Asked before every picture, so
+ * nothing stays stretched, whatever changed the size. Some browsers run this
+ * script before the stylesheet is there on a first visit. The canvas is then
+ * still part of the text flow and its size means nothing, so the answer is no.
+ */
+export function needsMeasuring(canvas: HTMLCanvasElement, last: { w: number; h: number; ratio: number }): boolean {
+  const { clientWidth: w, clientHeight: h } = canvas
+  if (w === last.w && h === last.h && pixelRatio() === last.ratio) return false
+  return w > 0 && h > 0 && getComputedStyle(canvas).position === 'absolute'
+}

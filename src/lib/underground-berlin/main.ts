@@ -54,7 +54,7 @@ function showMap() {
   platformSection.classList.remove('open')
   mapSection.hidden = false
   document.title = pageTitle
-  map.resize()
+  map.draw(0)
   scrollTo(0, 0)
   if (from) map.focus(from)
   if (!reducedMotion.matches) mapSection.animate([{ opacity: 0 }, { opacity: 1 }], 260)
@@ -147,15 +147,6 @@ for (const button of pauseButtons) {
   })
 }
 
-let resizing = 0
-addEventListener('resize', () => {
-  clearTimeout(resizing)
-  resizing = window.setTimeout(() => {
-    map.resize()
-    platform.resize()
-  }, 120)
-})
-
 let last = performance.now()
 let due = 0
 function frame(time: number) {
@@ -172,6 +163,6 @@ function frame(time: number) {
 
 labelPause()
 keepPlace()
-map.resize()
+map.draw(0)
 if (requested()) void follow()
 requestAnimationFrame(frame)

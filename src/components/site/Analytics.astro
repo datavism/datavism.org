@@ -8,6 +8,9 @@
 // legal.astro, which fails the build if analytics is enabled while the privacy
 // page still claims "no analytics". Enabling this without updating /legal is a
 // build error, not a silent lie.
+//
+// No `data-cache`: in Umami v1 that attribute keeps a token in session storage,
+// and /legal says that nothing is stored on the device. Later versions dropped it.
 import { ANALYTICS_ENABLED, UMAMI_SRC, UMAMI_WEBSITE_ID } from '../../lib/analytics'
 ---
-{ANALYTICS_ENABLED && <script is:inline defer src={UMAMI_SRC} data-website-id={UMAMI_WEBSITE_ID} data-cache="true"></script>}
+{ANALYTICS_ENABLED && <script is:inline defer src={UMAMI_SRC} data-website-id={UMAMI_WEBSITE_ID}></script>}

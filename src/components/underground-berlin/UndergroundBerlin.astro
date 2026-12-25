@@ -1,0 +1,268 @@
+---
+// The front page: a map of Berlin's data underground. All words, numbers and
+// sources are plain HTML from the build. With JavaScript the page shows either
+// the map or one station with its moving mosaic (lib/underground-berlin/main.ts);
+// without it, everything reads as one long page.
+import Document from '../../layouts/Document.astro'
+import SiteLinks from '../site/SiteLinks.astro'
+import { COPY, LINE_COPY, UI, type Lang } from '../../lib/underground-berlin/copy'
+import { LINES, STATIONS, lineColour, textOn } from '../../lib/underground-berlin/network'
+import { hash } from '../../lib/underground-berlin/draw'
+
+interface Props {
+  lang: Lang
+}
+const { lang } = Astro.props
+const other = lang === 'en' ? '/de/' : '/'
+const lineName = (id: (typeof LINES)[number]['id']) => LINE_COPY[id].name[lang]
+const stations = STATIONS.map((s, i) => ({ ...s, ...COPY[s.id], previous: STATIONS[i - 1], next: STATIONS[i + 1] }))
+---
+<Document
+  title={`${UI.title[lang]} · datavism`}
+  description={UI.description[lang]}
+  lang={lang}
+  alternates={{ en: '/', de: '/de/' }}
+>
+  <main>
+    <section id="map" class="map">
+      <div class="head">
+        <a class="wordmark" href={lang === 'en' ? '/' : '/de/'}>DATAVISM</a>
+        <h1>{UI.title[lang]}</h1>
+        <p class="intro">{UI.intro[lang]}</p>
+        <div class="actions">
+          <a class="board-button" href={`#${STATIONS[0].id}`}>{UI.board[lang]}</a>
+          <div class="view js-only" role="group" aria-label={UI.view[lang]}>
+            <button type="button" data-view="map" aria-pressed="true">{UI.map[lang]}</button>
+            <button type="button" data-view="city" aria-pressed="false">{UI.city[lang]}</button>
+          </div>
+        </div>
+        <ul class="lines" aria-label={UI.lines[lang]}>
+          {LINES.map((l) => (
+            <li class:list={[l.id === 'countback' && 'dotted']} style={`--c:${l.colour}`}>
+              <i aria-hidden="true" /><span><b>{lineName(l.id)}</b> {LINE_COPY[l.id].takes[lang]}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="foot">
+          <p>
+            {UI.note[lang]} {UI.stops[lang]}: <a href={UI.stopsSource[lang]}>VBB Verkehrsverbund Berlin-Brandenburg GmbH</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, {UI.stopsChanged[lang]}.
+            <span id="city-note" hidden>{UI.cityNote[lang]}</span>
+          </p>
+          <p>{UI.nextCity[lang]} <a href="mailto:ghost@datavism.org">ghost@datavism.org</a>.</p>
+          <button type="button" class="text-button js-only" data-pause={UI.pauseAll[lang]} data-resume={UI.resumeAll[lang]}>{UI.pauseAll[lang]}</button>
+          <SiteLinks lang={lang} other={other} contact={false} />
+        </div>
+      </div>
+      <nav id="network" class="network" aria-label={UI.stations[lang]}>
+        <canvas aria-hidden="true"></canvas>
+        {stations.map((s) => {
+          const label = (s.mapLabel ?? s.name[lang]).split('|')
+          return (
+            <a class="stop" href={`#${s.id}`} data-side={s.label.map} aria-label={`${s.name[lang]}, ${lineName(s.line)}`}>
+              <span data-map={s.id === 'ber' ? s.name[lang] : undefined} data-city={s.id === 'ber' ? UI.berFar[lang] : undefined}>{label.map((part, i) => <>{i > 0 && <br />}{part}</>)}</span>
+            </a>
+          )
+        })}
+      </nav>
+    </section>
+
+    <section id="platform" class="platform">
+      <div id="wall" class="wall js-only">
+        <canvas role="img" data-alt={UI.wallAlt[lang]}></canvas>
+        {UI.marks[lang].split('|').map((mark) => <span class="mark" data-mark aria-hidden="true">{mark}</span>)}
+        <button type="button" class="pause" data-pause={UI.pause[lang]} data-resume={UI.resume[lang]}>{UI.pause[lang]}</button>
+        <div id="train" class="train" aria-hidden="true">
+          {[0, 1, 2].map((car) => (
+            <div class="car">
+              {Array.from({ length: 9 }, (_, i) => (i % 4 === 2 ? <i class="door" /> : <i style={`--p:${Math.round(hash(car, i) * 62)}%`} />))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {stations.map((s) => (
+        <article id={s.id} class="station" style={`--c:${lineColour(s.line)};--on:${textOn(lineColour(s.line))}`}>
+          <header class="sign">
+            <h2 tabindex="-1">{s.name[lang]}</h2>
+            <p class="caption js-only" data-caption>
+              {s.wall[lang].split('{cards}').map((part, i) => <>{i > 0 && <span data-cards>…</span>}{part}</>)}
+            </p>
+            {s.live && <p class="live js-only">{s.live[lang]} <b data-live>0</b></p>}
+          </header>
+          <div class="board">
+            <div>
+              <p class:list={['figure', s.figure[lang].length > 9 && 'long']}>{s.figure[lang]}</p>
+              <p class="claim">{s.claim[lang]}</p>
+            </div>
+            <p class="body">{s.body[lang]}</p>
+            <div class="side">
+              <dl>
+                <dt>{UI.takes[lang]}</dt><dd>{s.takes[lang]}</dd>
+                <dt>{UI.forgets[lang]}</dt><dd>{s.forgets[lang]}</dd>
+                <dt>{UI.status[lang]}</dt><dd>{s.status[lang]}</dd>
+              </dl>
+              <a class="exit" href={s.exit.url} target="_blank" rel="noopener">
+                <svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="5" fill="#0B7A3B" /><path d="M8 20 19 9M11 8.5h8.5V17" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                <span>{UI.exit[lang]}: {s.exit.label[lang]}</span>
+              </a>
+            </div>
+            <div class="end">
+              <p class="sources">{UI.sources[lang]}: {s.sources.map((q) => <><a href={q.url} target="_blank" rel="noopener">{q.label[lang]}</a>{' '}</>)}</p>
+              <div class="js-only"><SiteLinks lang={lang} other={other} /></div>
+            </div>
+          </div>
+          <nav class="bar js-only" aria-label={UI.ride[lang]}>
+            {s.previous && <a href={`#${s.previous.id}`}>{UI.back[lang]}</a>}
+            <a href="#map">{UI.map[lang]}</a>
+            <a
+              class="next"
+              href={s.next ? `#${s.next.id}` : '#map'}
+              style={s.next && `--n:${lineColour(s.next.line)};--on-n:${textOn(lineColour(s.next.line))}`}
+            >
+              <span>{s.next && <b class="word">{UI.next[lang]}: </b>}<b>{s.next ? COPY[s.next.id].name[lang] : UI.terminus[lang]}</b></span>
+              <svg viewBox="0 0 12 20" width="12" height="20" aria-hidden="true"><path d="M2 2l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </a>
+          </nav>
+        </article>
+      ))}
+    </section>
+  </main>
+  <div id="curtain" class="curtain" aria-hidden="true"></div>
+</Document>
+
+<script>
+  import '../../lib/underground-berlin/main'
+</script>
+
+<style>
+  :global(html:not(.js)) .js-only { display: none; }
+
+  /* ——— Map ——— */
+  .map { position: relative; min-height: 100dvh; display: grid; grid-template-columns: clamp(300px, 27vw, 390px) 1fr; background: var(--tiled); }
+  .head { display: flex; flex-direction: column; gap: 18px; padding: 24px 0 14px 36px; z-index: 2; }
+  .wordmark { align-self: start; font: 800 26px/1 var(--font-display); letter-spacing: 0.01em; text-decoration: none; }
+  h1 { font: 800 clamp(66px, 7.8vw, 122px)/0.8 var(--font-display); letter-spacing: -0.015em; }
+  .intro { font-size: 19px; line-height: 1.4; max-width: 21em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .board-button { display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 26px; background: var(--color-signal); color: #fff; font-weight: 700; font-size: 19px; line-height: 1; text-decoration: none; }
+  .board-button:hover { background: var(--color-signal-deep); }
+  .view { display: inline-flex; border: 2px solid var(--color-ink); border-radius: 26px; overflow: hidden; background: #fff; }
+  .view button { min-height: 48px; padding: 0 18px; font-weight: 700; }
+  .view button[aria-pressed='true'] { background: var(--color-ink); color: #fff; }
+  .view button:focus-visible { outline-offset: -6px; outline-color: currentColor; }
+  .lines { display: grid; gap: 7px; margin-top: auto; }
+  .lines li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: center; line-height: 1.25; }
+  .lines i { height: 12px; border-radius: 6px; background: var(--c); }
+  .lines .dotted i { background: radial-gradient(circle at 5px 6px, var(--c) 4px, transparent 4.6px) 0 0 / 11.5px 12px repeat-x; border-radius: 0; }
+  .foot { font-size: 14px; line-height: 1.4; max-width: 27em; color: var(--color-ink-3); display: grid; gap: 6px; justify-items: start; }
+  .foot a { text-underline-offset: 3px; }
+  .text-button { min-height: 44px; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; color: var(--color-ink); }
+
+  .network { padding: 40px 36px; }
+  .network canvas { display: none; }
+  .stop { display: block; padding: 10px 0; font: 800 24px/1 var(--font-display); }
+  :global(.js) .network { position: relative; min-height: 560px; padding: 0; overflow: hidden; }
+  :global(.js) .network canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  :global(.js) .stop { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border-radius: 50%; font-size: 21px; line-height: 0.95; text-decoration: none; opacity: 0; transition: opacity 0.35s; }
+  :global(.js) .stop.ready { opacity: 1; }
+  :global(.js) .stop span { position: absolute; white-space: nowrap; padding: 3px 5px; border-radius: 4px; background: rgb(245 248 247 / 0.92); }
+  .stop[data-side='l'] span { right: 42px; top: 50%; transform: translateY(-50%); text-align: right; }
+  .stop[data-side='r'] span { left: 42px; top: 50%; transform: translateY(-50%); }
+  .stop[data-side='t'] span { bottom: 40px; left: 50%; transform: translateX(-50%); text-align: center; }
+  .stop[data-side='b'] span { top: 40px; left: 50%; transform: translateX(-50%); text-align: center; }
+  .stop[data-side='br'] span { left: 26px; top: 36px; }
+  .stop[data-side='bl'] span { right: 22px; top: 34px; }
+  :global(.js) .stop:is(:hover, :focus-visible) { z-index: 3; }
+  :global(.js) .stop:is(:hover, :focus-visible) span { background: var(--color-ink); color: #fff; }
+
+  /* ——— Station ——— */
+  :global(.js) .platform, :global(.js) .station { display: none; }
+  :global(.js) .platform.open { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: 68px; background: var(--color-bg); }
+  :global(.js) .station.here { display: block; }
+  .wall { position: relative; height: 50vh; min-height: 270px; background: var(--wall); overflow: hidden; }
+  .wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  .mark { position: absolute; padding: 5px 9px; border-radius: 4px; background: #fff; font-size: 15px; line-height: 1.1; font-weight: 700; white-space: nowrap; transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+  .pause { position: absolute; right: 12px; top: 12px; min-height: 44px; padding: 0 16px; border-radius: 22px; background: rgb(255 255 255 / 0.94); font-weight: 700; font-size: 15px; }
+  .sign { display: flex; align-items: center; gap: 28px; min-height: 76px; padding: 10px 36px; background: var(--c); color: var(--on); }
+  .sign h2 { font: 800 clamp(38px, 5.2vw, 74px)/0.9 var(--font-display); letter-spacing: -0.005em; padding: 0.09em 0.3em 0.12em; border-radius: 6px; background: #fff; color: var(--color-ink); outline: none; }
+  .caption { max-width: 34em; line-height: 1.35; }
+  .live { margin-left: auto; flex: none; text-align: right; font-size: 15px; }
+  .live b { display: block; font: 800 34px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .board { display: grid; grid-template-columns: 1.05fr 1.1fr 1fr; gap: 28px 48px; width: 100%; max-width: 1500px; padding: 28px 36px 20px; }
+  .figure { font: 800 clamp(72px, 8.4vw, 124px)/0.82 var(--font-display); letter-spacing: -0.015em; margin-bottom: 12px; }
+  .figure.long { font-size: clamp(56px, 6vw, 88px); }
+  .claim { font-size: 21px; line-height: 1.3; font-weight: 700; max-width: 22em; text-wrap: pretty; }
+  .body { max-width: 33em; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; line-height: 1.35; }
+  dt { color: var(--color-ink-3); }
+  dd { font-weight: 700; }
+  .exit { display: flex; gap: 12px; align-items: center; min-height: 52px; margin-top: 18px; padding: 10px 18px 10px 12px; border: 2px solid var(--color-ink); border-radius: 8px; background: #fff; text-decoration: none; font-weight: 700; line-height: 1.25; }
+  .exit:hover { background: var(--color-ink); color: #fff; }
+  .exit svg { flex: none; width: 28px; height: 28px; }
+  .end { grid-column: 1 / -1; padding-top: 10px; border-top: 2px solid var(--color-edge); }
+  .sources { font-size: 15px; line-height: 1.5; color: var(--color-ink-3); }
+  .sources a { display: inline-block; padding: 4px 0; margin-right: 18px; color: var(--color-ink); text-underline-offset: 3px; }
+  .bar { position: fixed; inset: auto 0 0 0; height: 60px; display: flex; background: #fff; border-top: 2px solid var(--color-ink); z-index: 5; }
+  .bar a { display: flex; align-items: center; padding: 0 24px; font-weight: 700; text-decoration: none; border-right: 2px solid var(--color-edge); white-space: nowrap; }
+  .bar a:hover { background: var(--color-edge); }
+  .bar a:focus-visible { outline-offset: -5px; }
+  .bar .next { flex: 1; min-width: 0; justify-content: flex-end; gap: 10px; border: 0; background: var(--n, var(--color-ink)); color: var(--on-n, #fff); }
+  .bar .next:hover { background: var(--n, var(--color-ink)); text-decoration: underline; text-underline-offset: 4px; }
+  .bar .next:focus-visible { outline-color: currentColor; }
+  .bar .next span { overflow: hidden; text-overflow: ellipsis; }
+  .bar .next svg { flex: none; }
+
+  /* ——— Transitions ——— */
+  .curtain { position: fixed; inset: 0; z-index: 20; pointer-events: none; visibility: hidden; }
+  .train { position: absolute; left: 0; top: 0; width: 330vw; height: 100%; display: flex; transform: translateX(110vw); visibility: hidden; z-index: 4; pointer-events: none; }
+  .car { flex: 1; display: flex; align-items: stretch; gap: 2.2vw; margin: 2% 0.35vw 0; padding: 7vh 2.4vw 9vh; border-radius: 26px 26px 6px 6px; background: var(--c); box-shadow: inset 0 -3.2vh 0 rgb(0 0 0 / 0.28), inset 0 2.4vh 0 rgb(255 255 255 / 0.25); }
+  .car i { flex: 1; position: relative; border-radius: 12px; background: #f7f3dc; overflow: hidden; }
+  .car .door { flex: 0.62; margin: -2vh 0 -6vh; border: 5px solid rgb(255 255 255 / 0.55); background: linear-gradient(90deg, #f7f3dc 48%, rgb(0 0 0 / 0.45) 48% 52%, #f7f3dc 52%); }
+  .car i:not(.door)::before, .car i:not(.door)::after { content: ''; position: absolute; left: var(--p); bottom: 0; width: 38%; height: 30%; border-radius: 50% 50% 0 0; background: #2a3136; }
+  .car i:not(.door)::before { width: auto; aspect-ratio: 1; border-radius: 50%; bottom: 33%; margin-left: 19%; transform: translateX(-50%); }
+
+  @media (max-width: 1000px) {
+    .board { grid-template-columns: 1fr 1fr; }
+    .side { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    .map { display: flex; flex-direction: column; }
+    .head { display: contents; }
+    .head > * { margin-left: 16px; margin-right: 16px; }
+    .wordmark { padding-top: 16px; }
+    h1 { font-size: clamp(60px, 18.5vw, 92px); margin-top: 14px; }
+    .intro { font-size: 17px; margin-top: 12px; }
+    .actions { margin-top: 14px; gap: 10px; }
+    .board-button { min-height: 48px; padding: 0 22px; font-size: 18px; }
+    .view button { min-height: 44px; padding: 0 15px; }
+    .network { order: 2; padding: 16px; }
+    :global(.js) .network { height: min(118vw, 72vh); min-height: 430px; }
+    .lines { order: 3; margin-top: 18px; }
+    .foot { order: 4; margin-top: 18px; padding-bottom: 28px; }
+    :global(.js) .stop { font-size: 16px; }
+    .stop[data-side='l'] span { right: 35px; }
+    .stop[data-side='r'] span { left: 35px; }
+    .stop[data-side='t'] span { bottom: 34px; }
+    .stop[data-side='b'] span { top: 34px; }
+    .wall { height: 44vh; min-height: 250px; }
+    .sign { flex-wrap: wrap; gap: 8px 16px; min-height: 0; padding: 10px 16px 12px; }
+    .sign h2 { font-size: clamp(38px, 11.5vw, 54px); }
+    .caption { font-size: 16px; flex: 1 1 100%; }
+    .live { margin-left: 0; text-align: left; display: flex; align-items: baseline; gap: 10px; }
+    .live b { font-size: 30px; order: -1; }
+    .board { grid-template-columns: 1fr; gap: 20px; padding: 22px 16px 24px; }
+    .figure { font-size: clamp(76px, 24vw, 110px); }
+    .figure.long { font-size: clamp(54px, 16.5vw, 76px); }
+    .bar a { padding: 0 14px; }
+    .bar .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  @media (max-width: 379px) {
+    :global(.js) .stop { font-size: 15px; }
+  }
+  @media (max-width: 760px) and (max-height: 620px) {
+    .wall { min-height: 200px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .stop, .mark { transition: none; }
+  }
+</style>

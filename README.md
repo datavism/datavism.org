@@ -7,6 +7,18 @@ skills bootcamp of the [data-snack.com](https://data-snack.com) universe.
 You won't learn to code here. You'll learn to **command**: AI, data, and the
 right questions.
 
+## Status (2026-12-25)
+
+The front page is **Underground Berlin** (`/`, German at `/de/`): a map of the
+city's data underground with fourteen real places where people are counted,
+filmed, scanned or stored. Every number links to its source, and every station
+has an exit, something you can do. Words and sources live in
+[`src/lib/underground-berlin/copy.ts`](src/lib/underground-berlin/copy.ts).
+`/legal` and the unlinked `/command` are the only other pages. The pages of the
+earlier site are parked, not deleted: see
+[`src/parked/README.md`](src/parked/README.md). The text above and the documents
+below describe the earlier bootcamp positioning.
+
 ## Status (2026-06-07)
 
 The old site is offline. `main` currently serves a minimal **holding page**

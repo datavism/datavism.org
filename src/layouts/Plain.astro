@@ -1,0 +1,30 @@
+---
+// src/layouts/Plain.astro — shell for the text pages next to the front page:
+// /legal and the 404. The pages of the earlier site keep their own shell
+// (Base.astro) and are parked under src/parked/.
+import Document from './Document.astro'
+import SiteLinks from '../components/site/SiteLinks.astro'
+
+interface Props {
+  title: string
+  description: string
+  analytics?: boolean
+  noindex?: boolean
+}
+---
+<Document {...Astro.props}>
+  <div class="shell">
+    <header><a class="wordmark font-display" href="/">DATAVISM</a></header>
+    <main><slot /></main>
+    <footer><SiteLinks lang="en" /></footer>
+  </div>
+</Document>
+
+<style>
+  .shell { min-height: 100dvh; display: flex; flex-direction: column; max-width: 1200px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+  header { padding-top: 26px; }
+  main { flex: 1; }
+  footer { padding: 18px 0 32px; border-top: 2px solid var(--color-edge); }
+  .wordmark { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; font-size: 30px; line-height: 1; text-decoration: none; }
+  .wordmark:hover { color: var(--color-signal); }
+</style>

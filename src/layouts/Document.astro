@@ -1,0 +1,58 @@
+---
+// src/layouts/Document.astro — the <head> that every public page shares.
+import '../styles/tiles.css'
+import Analytics from '../components/site/Analytics.astro'
+
+interface Props {
+  title: string
+  description: string
+  lang?: 'en' | 'de'
+  /** Same page in other languages, as { en: '/', de: '/de/' }. */
+  alternates?: Record<string, string>
+  image?: string
+  imageAlt?: string
+  analytics?: boolean // false on 404, so dead addresses stay out of the stats
+  noindex?: boolean
+}
+const {
+  title,
+  description,
+  lang = 'en',
+  alternates = {},
+  image = '/og/underground-berlin.png',
+  imageAlt = 'Map of Berlin’s data underground. Every station is an eye.',
+  analytics = true,
+  noindex = false,
+} = Astro.props
+const absolute = (path: string) => new URL(path, Astro.site).href
+const canonical = absolute(Astro.url.pathname)
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={canonical} />
+    {Object.entries(alternates).map(([code, path]) => <link rel="alternate" hreflang={code} href={absolute(path)} />)}
+    {alternates.en && <link rel="alternate" hreflang="x-default" href={absolute(alternates.en)} />}
+    <meta name="theme-color" content="#F5F8F7" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={absolute(image)} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta property="og:site_name" content="DATAVISM" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absolute(image)} />
+    {analytics && <Analytics />}
+  </head>
+  <body><slot /></body>
+</html>

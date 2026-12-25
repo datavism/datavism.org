@@ -11,12 +11,12 @@
 // below MUST keep describing it accurately: Umami appears in the "short version",
 // the processors table, section 7 (EN) and the Kurzfassung / "Analyse & Cookies"
 // block (DE). If you ever turn analytics OFF again, soften these claims back.
-import Base from '../layouts/Base.astro'
+import Plain from '../layouts/Plain.astro'
 
 const updated = '2026-07-11'
 ---
-<Base title="Imprint & Privacy — DATAVISM" description="Legal notice, imprint and privacy policy for datavism.org. Cookieless, no-PII analytics (self-hosted Umami, EU), no cookies, no cross-site tracking, self-hosted fonts — plus an optional double-opt-in waitlist email." footer={false}>
-  <main class="legal">
+<Plain title="Imprint & Privacy — DATAVISM" description="Legal notice, imprint and privacy policy for datavism.org. Cookieless, no-PII analytics (self-hosted Umami, EU), no cookies, no cross-site tracking, self-hosted fonts — plus an optional double-opt-in waitlist email.">
+  <div class="legal">
     <div class="eb">// DATAVISM · LEGAL</div>
     <h1 class="font-display title">Imprint &amp; Privacy</h1>
     <p class="updated">Last updated: {updated}. English first; the German sections (Impressum / Datenschutz) are legally controlling for this German operator.</p>
@@ -98,28 +98,28 @@ const updated = '2026-07-11'
       <p><strong>Analyse &amp; Cookies:</strong> Reichweitenmessung über selbst-gehostetes, <strong>cookieloses</strong> Umami (EU/Frankfurt): keine Cookies, kein Geräte-Speicher, keine seitenübergreifenden Profile; Besucherzählung über einen täglich rotierenden, nicht umkehrbaren Hash grober Zugriffsdaten, keine vollständige IP-Speicherung. Rechtsgrundlage Art. 6 Abs. 1 lit. f DSGVO. Da keine Cookies gesetzt und keine Informationen auf dem Gerät ausgelesen werden, ist kein Cookie-Banner erforderlich. Darüber hinaus werden keine Cookies und kein Tracking-Storage gesetzt.</p>
     </section>
 
-    <p class="back"><a href="/">← back to the entrance</a></p>
-  </main>
-</Base>
+    <p class="back"><a href="/">← back to the front page</a></p>
+  </div>
+</Plain>
 
 <style>
-  .legal { max-width: 780px; margin: 0 auto; padding: 40px 28px 80px; }
-  .eb { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; color: var(--color-eyebrow); margin-bottom: 18px; }
-  .title { font-weight: 800; font-size: clamp(34px, 5vw, 52px); line-height: 1; letter-spacing: -0.04em; margin: 0; text-transform: uppercase; }
-  .updated { font-size: 12px; color: var(--color-ink-4); margin: 16px 0 0; line-height: 1.6; }
+  .legal { max-width: 780px; padding: clamp(40px, 6vw, 72px) 0 80px; }
+  .eb { font-family: var(--font-mono); font-size: 15px; color: var(--color-eyebrow); margin-bottom: 18px; }
+  .title { font-weight: 800; font-size: clamp(48px, 7vw, 84px); line-height: 0.9; letter-spacing: -0.01em; margin: 0; }
+  .updated { font-size: 15px; color: var(--color-ink-4); margin: 16px 0 0; line-height: 1.6; }
   .sec { margin-top: 44px; padding-top: 28px; border-top: 1px solid var(--color-edge); }
-  .sec h2 { font-weight: 800; font-size: clamp(18px, 2.6vw, 24px); letter-spacing: -0.02em; margin: 0 0 18px; color: var(--color-signal); text-transform: uppercase; }
-  .sec h3 { font-size: 15px; font-weight: 700; color: var(--color-ink); margin: 22px 0 8px; }
-  .sec p { font-size: 14px; line-height: 1.7; color: var(--color-ink-2); margin: 0 0 12px; }
+  .sec h2 { font-weight: 800; font-size: clamp(28px, 3.4vw, 36px); line-height: 1; margin: 0 0 18px; color: var(--color-signal); }
+  .sec h3 { font-size: 17px; font-weight: 700; color: var(--color-ink); margin: 22px 0 8px; }
+  .sec p { font-size: 16px; line-height: 1.55; color: var(--color-ink-2); margin: 0 0 12px; }
   .sec a { color: var(--color-signal); }
-  .sec code { font-size: 12.5px; color: var(--color-line-g); }
+  .sec code { font-size: 14px; color: var(--color-line-g); }
   .block { border-left: 2px solid var(--color-edge-2); padding-left: 16px; margin: 0 0 16px; }
-  .block p { color: var(--color-ink); font-size: 14px; margin: 0 0 12px; }
+  .block p { color: var(--color-ink); font-size: 16px; margin: 0 0 12px; }
   .table-wrap { overflow-x: auto; margin: 8px 0 12px; }
-  table { width: 100%; text-align: left; border-collapse: collapse; font-size: 13px; }
+  table { width: 100%; text-align: left; border-collapse: collapse; font-size: 15px; }
   th { color: var(--color-ink-4); font-weight: 600; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--color-edge); }
   td { color: var(--color-ink-2); padding: 6px 12px 6px 0; border-bottom: 1px solid var(--color-edge); vertical-align: top; }
-  .divider { margin: 48px 0 8px; text-align: center; color: var(--color-ink-4); font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; }
-  .back { margin-top: 44px; font-size: 14px; }
-  .back a { color: var(--color-signal); text-decoration: none; border-bottom: 1px solid var(--color-edge-3); padding-bottom: 2px; }
+  .divider { margin: 48px 0 8px; text-align: center; color: var(--color-ink-4); font-family: var(--font-mono); font-size: 15px; }
+  .back { margin-top: 44px; font-weight: 700; }
+  .back a { color: var(--color-signal); text-underline-offset: 3px; }
 </style>

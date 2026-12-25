@@ -33,9 +33,27 @@ an `/legal`). Identität/Auth läuft über Firebase (`src/lib/identity/`).
 
 ## Orientierung
 
-Flächen: `/` (Map) · `/command` (Command Center) · `/[line]/[station]` (Linien G, K) ·
-`/underground` · `/manifesto` · `/ghost` · `/archive`. Fachlogik in `src/lib/`
-(`command-center/`, `line-g-opening/`, `atlas.ts`, `identity/`).
+**Stand 2026-12: „Underground Berlin“ ist die Startseite.** Live sind `/` (Englisch, die
+Hauptsprache), `/de/` (Deutsch), `/legal`, die 404-Seite und `/command` (Command Center,
+unverlinkt, noindex). Die Startseite ist ein Netzplan des Daten-Untergrunds von Berlin:
+vierzehn echte Orte, je ein bewegtes Mosaik, eine belegte Zahl und ein Ausgang. Code in
+`src/lib/underground-berlin/`: `copy.ts` hält alle Texte und Quellen in beiden Sprachen,
+`network.ts` Stationen, Linien und die Mengen (`COUNTS`), die die Bilder einzeln abzählen,
+`walls.ts` die Mosaike, `map.ts` den Plan. Markup und Styles liegen in
+`src/components/underground-berlin/UndergroundBerlin.astro`. **Wer eine Zahl ändert, prüft
+sie zuerst an der verlinkten Quelle** und zieht `COUNTS`, beide Sprachen und das Datum
+(`UI.note`) mit. Was erfunden ist (Szenen, Bewegungsspur), sagt die Bildzeile. Bald fällig:
+Der REWE an der Schönhauser Allee beendet seinen Versuch Anfang Januar 2027.
+
+Öffentliche Seiten laufen auf `src/styles/tiles.css` (helle Kacheln, Sofia Sans); das dunkle
+`global.css` gilt nur noch für `/command` und die geparkten Seiten.
+
+Die früheren Flächen (Landing, Map, `/[line]/[station]` für die Linien G und K,
+`/underground`, `/manifesto`, `/ghost`, `/archive`, `/connect`, `/onboarding`, `/preview`)
+liegen geparkt in `src/parked/` und werden nicht gebaut; ihre Adressen antworten mit der
+404-Seite. Zurückholen heißt: die Datei an denselben Pfad unter `src/pages/` verschieben
+(`src/parked/README.md`). Fachlogik in `src/lib/` (`command-center/`, `line-g-opening/`,
+`atlas.ts`, `identity/`).
 
 Doku: `docs/README.md` ist der Index (ADR 001–003, Pläne, Governance-Statement);
 `program.md` steuert Entwicklungs-Sessions (Anti-Patterns, Qualitätskriterien, Ethik).

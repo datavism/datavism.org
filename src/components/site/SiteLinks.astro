@@ -1,0 +1,32 @@
+---
+// src/components/site/SiteLinks.astro — imprint, language, contact, source, credit.
+// The imprint has to stay reachable from every view, so every view ends with this.
+import { UI, type Lang } from '../../lib/underground-berlin/copy'
+
+interface Props {
+  lang: Lang
+  /** Address of this page in the other language, if there is one. */
+  other?: string
+  /** false where the text next to it already gives the address */
+  contact?: boolean
+}
+const { lang, other, contact = true } = Astro.props
+const otherLang: Lang = lang === 'en' ? 'de' : 'en'
+const REPO_URL = 'https://github.com/datavism/datavism.org'
+---
+<ul class="links">
+  {other && <li><a href={other} hreflang={otherLang} lang={otherLang}>{otherLang === 'de' ? 'Deutsch' : 'English'}</a></li>}
+  <li><a href="/legal">{UI.imprint[lang]}</a></li>
+  {contact && <li><a href="mailto:ghost@datavism.org">ghost@datavism.org</a></li>}
+  <li><a href={REPO_URL}>{UI.source[lang]}</a></li>
+</ul>
+<p class="by">{UI.by[lang]} <a href="https://frankbueltge.de">Frank Bültge</a>.</p>
+
+<style>
+  .links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+  a { text-underline-offset: 3px; }
+  a:hover { color: var(--color-signal); }
+  .links, .by { font-size: 15px; line-height: 1.4; }
+  .by { color: var(--color-ink-3); }
+</style>
